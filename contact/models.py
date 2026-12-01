@@ -46,3 +46,16 @@ class Contact(models.Model): # Criação da tabela
 # O django tem que ver o que eu alterei no meu model e se precisar gerar uma migração pra depois aplicar essa migração
 # O código para aplicar essa migração: 'python manage.py migrate'
 # Aplicar significa salvar tudo isso na minha base de dados
+
+# Esse método será escrito pra que seja sobrescrito com o que for preciso
+# O que for escrito aqui vai aparecer em todos os contatos que eu adicionar 
+    #def __str__(self):
+    #    return 'Qualquer coisa'
+# Por isso é melhor escrever algo que seja mais fácil de identificar cada contato
+
+    def __str__(self):
+        return f'{self.first_name} {self.last_name}'
+
+# Isso é importante eu tenho que fazer essa configuração 
+# Mas não é isso que eu quero na minha área administrativa
+# Essa configuração que eu quero tem que ser feita lá no arquivo 'admin.py'
