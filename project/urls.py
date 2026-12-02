@@ -16,6 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.conf.urls.static import static
+from django.conf import settings
 # Preciso importar esse 'include' pra depois referenciar a urls que está na pasta do app
 
 urlpatterns = [
@@ -25,3 +27,13 @@ urlpatterns = [
       
 
 ]
+
+# Essa primeira configuração será para o 'MEDIA_ROOT':
+urlpatterns += static(settings.MEDIA_URL, document_root= settings.MEDIA_ROOT)
+# No primeiro parâmetro eu passo qual a 'url' que eu quero utilizar
+# No segundo parâmetro eu informo onde estão esses arquivos
+
+# A segunda configuração será para o 'STATIC_ROOT'
+urlpatterns += static(settings.STATIC_URL, document_root= settings.STATIC_ROOT)
+# Essa segunda configuração não é tão necessária mas tbm pode ser feita
+# Bom que o django tbm já passa a conhecer o caminho dos arquivos estáticos tbm

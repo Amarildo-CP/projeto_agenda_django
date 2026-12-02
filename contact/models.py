@@ -41,6 +41,18 @@ class Contact(models.Model): # Criação da tabela
     created_date = models.DateTimeField(default= timezone.now) # Essa função não é executada aqui
 # É o django que vai executar essa função no momento em que o contato for registrado
     description = models.TextField(blank= True) # Aqui eu não preciso passar nada de limitação de tamanho caso eu não queira
+# Agora vamos criar o campo 'show' na tabela:
+    show = models.BooleanField(default= True)
+# Adicionar o campo 'picture':
+    picture = models.ImageField(blank= True, upload_to= 'pictures/%Y/%m/') 
+# Não é recomendável ser forçado a enviar uma imagem sempre que eu for criar algo (blank= True)
+# 'upload_to' preciso informar pra onde eu quero que vá a imagem que for enviada
+# Nesse caso essa pasta 'pictures' será criada dentro da pasta 'media' que definimos no 'settings.py'
+# Dentro da pasta 'pictures' ele vai criar uma pasta do ano atual e dentro dessa pasta do ano atual 
+# Ele vai criar uma pasta do mês atual (fica uma pasta dentro da outra mesmo)
+# Pode ocorrer algum problema se eu forçar que os usuários mandem algo sendo que já existe algum contato cadastrado lá
+
+
 
 # Qualquer coisa que eu mudar no meu model tenho que executar o comando: 'python manage.py makemigrations'
 # O django tem que ver o que eu alterei no meu model e se precisar gerar uma migração pra depois aplicar essa migração
