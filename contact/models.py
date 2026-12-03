@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils import timezone
+from django.contrib.auth.models import User
 
 # id (primary key - automático). Lembrando que é usado para buscar valores na base de dados
 # first_name (string), last_name (string), phone (string)
@@ -18,6 +19,19 @@ from django.utils import timezone
 # É como se o contado dependesse dessa categoria existir
 
 # 'owner' será o dono do contato, quem criou o contato na tabela
+
+# Vamos criar aqui uma nova classe (NOVO 'MODEL'):
+# Lembrando que o 'id' vem automaticamente pelo Django (será, como sempre, a PK dessa tabela). Única coisa que não convém alterar
+class Category(models.Model):
+    class Meta: # Aqui vamos fazer uma 'configuração dos meus dados' para corrigir alguns erros que acontecem de forma automática
+        verbose_name = 'Category' # Sempre que eu buscar pelo singular desse nome
+        verbose_name_plural = 'Categories' # Sempre onde tem que ser plural vai aparecer o que está aqui
+# Aqui dentro vou colocar os campos que eu quero na categoria
+    name = models.CharField(max_length= 50)
+
+    def __str__(self): # Lembrar de deixar isso definido aqui tbm
+        return self.name # Retornando o único campo que eu vou ter nessa tabela
+# Como eu defini isso depois tenho que fazer de novo as 'makemigrations' e 'migrate' pra garantir que nada ficou pra trás
 
 # Para criar um model eu crio uma classe:
 # O nome dessa classe (da coisa que vou criar) tem que vir no singular
@@ -52,6 +66,23 @@ class Contact(models.Model): # Criação da tabela
 # Ele vai criar uma pasta do mês atual (fica uma pasta dentro da outra mesmo)
 # Pode ocorrer algum problema se eu forçar que os usuários mandem algo sendo que já existe algum contato cadastrado lá
 
+# Se eu colocar a 'category' aqui como se fosse os outros campos acima e não como uma foreign key
+# Todos os contatos terão esse mesmo campo e se eu fosse mexer em alguma categoria eu teria que passar em todos os contatos
+# Para garantir consistência nos meus dados é melhor que alguns campos como o da category não fique aqui como uma 'str' (como os outros acima)
+# Então é melhor gerar outro model que tbm vai ter a sua tabela na base de dados, vai ter a sua 'PK' e tbm vai ter os campos necessários
+# Para uma tabela de categorias
+# Isso me permite, quando for registrar um contato, buscar o 'id' da categoria que eu quero pra aquele contato e adicionar aqui
+    category = models.ForeignKey(Category, on_delete= models.SET_NULL, blank= True, null= True)
+# Sendo assim, essa tabela 'contact'vai depender da tabela de 'category'
+# Mas eu tbm posso fazer de uma forma em que permita que isso fique nulo no contato (pra depender menos um pouco)
+# 'on_delete' eu informo pra base de dados o que eu faço quando eu deletar essa 'Category' que está linkado nesse contato
+# 'CASCADE' esse modo informa que a categoria específica será deletada JUNTAMENTE com todos os contatos que tem essa category (é perigoso)
+# 'SET_NULL' significa que quando eu deletar uma categoria, lá nos contatos que usam essa categoria esse campo ser configurado para 'nulo'
+
+# Adicionar o novo campo 'owner' na tabela 'Contacts':
+# Para isso tivemos que importar o módulo lá em cima
+# Lembrando que assim como 'category' aqui tbm teremos uma 'foreignkey'
+    owner = models.ForeignKey(User, on_delete= models.SET_NULL, blank= True, null= True)
 
 
 # Qualquer coisa que eu mudar no meu model tenho que executar o comando: 'python manage.py makemigrations'

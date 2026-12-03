@@ -50,3 +50,11 @@ class ContactAdmin(admin.ModelAdmin): # Herdo do que foi importado lá em cima
 
 # No caso do email, como foi escolhido um campo de email mesmo se eu colocar um email invalido ele 
 # Vai acusar e mostrar mensagem, não deixa avançar (não precisamos fazer validação de nada)
+
+# VAMOS REGISTRAR A OUTRA TABELA: 'Category'
+# Ao registrar nós criamos uma nova tabela
+@admin.register(models.Category) # Lembrando que esse módulo 'models' já foi importado lá em cima
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = 'name', # Aqui eu defino os campos que eu quero pra essa nova tabela
+    ordering = '-id',
+    
