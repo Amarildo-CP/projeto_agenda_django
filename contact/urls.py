@@ -7,7 +7,11 @@ from django.urls import path
 app_name = 'contact'
 
 urlpatterns = [
+    path('<int:contact_id>/', views.contact, name='contact'), # Nova 'url' que vai mostrar somente o contato que eu selecionar
+# O primeiro parâmetro será dinâmico (será o 'id' e eu sei que ele é inteiro)
     path('', views.index, name='index'),
+# Lembrando que quanto mais específica a 'url' mais pra cima melhor ela ficar 
+# Pra evitar de dar 'match' com coisas inesperadas
 ]
 # Lembrar sempre de escolher um nome pra minha url
 # Agora temos que referenciar esse 'urls' nos lugares necessários

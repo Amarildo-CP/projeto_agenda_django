@@ -11,7 +11,7 @@ class ContactAdmin(admin.ModelAdmin): # Herdo do que foi importado lá em cima
 # Nessa variável 'list_display' eu informo quais campos eu quero colocar lá no display (permite ordenar os contatos de várias formas)
 # Geralmente aqui trabalhamos com tuplas (se for sem os parênteses tem que lembrar de colocar uma vírgula no final)
 # Algumas configurações podem depender de outras (por isso pode aparecer alguns erros aqui)
-    list_display = 'id', 'first_name', 'last_name', 'phone',
+    list_display = 'id', 'first_name', 'last_name', 'phone', 'show',
 # Esse 'ordering' já manda ordenado, não preciso ordenar lá na página da admin (pode ser preciso fazer assim)
 # Sem nada ele vai adotar a config 'crescente', pra ser decrescente tem que colocar um '-'
     ordering = '-id',
@@ -27,7 +27,7 @@ class ContactAdmin(admin.ModelAdmin): # Herdo do que foi importado lá em cima
 # 'list_per_page' vai mostrar o número de valores por página que eu estabelecer aqui
 # Ele vai montar uma paginação no canto inferior esquerdo da página
     list_max_show_all = 200 # Quando eu seleciono 'mostrar tudo' não vai mostrar mais do que o valor que eu estabelecer aqui
-    list_editable = 'first_name', 'last_name',
+    list_editable = 'first_name', 'last_name', 'show',
 # 'list_editable' eu posso informar quais campos vou permitir que sejam editáveis no próprio display
 # Sem ter que abrir o contato
     list_display_links = 'id', 'phone', #'first_name'

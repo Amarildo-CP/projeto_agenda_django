@@ -133,3 +133,12 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# Importar tudo o que está no arquivo 'local_settings.py'
+# Esse arquivo vai para o '.gitignore'
+# Fica aqui no final para garantir que todas as variáveis poderão ser sobrescritas lá no arquivo
+try:
+    from project.local_settings import *
+except ImportError:
+    ...
