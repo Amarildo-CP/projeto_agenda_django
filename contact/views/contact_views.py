@@ -1,22 +1,28 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from contact.models import Contact
-from django.http import Http404
+#from django.http import Http404
+from django.db.models import Q
+from django.core.paginator import Paginator
 
 def index(request):
     # Só pra lembrar estou usando o manager
     #contacts = Contact.objects.all().order_by('-id')
 # Esse modo '.all()' na verdade não é mto usado, usamos mais o 'filter'
-    contacts = Contact.objects.filter(show=True).order_by('-id')[0:10]
+    contacts = Contact.objects.filter(show=True).order_by('-id')
 # O que está entre [] é um fateamento, nesse caso vai pegar somente os 10 primeiros valores
 # Depois vamos mudar isso porque o ideal é fazer uma paginação (já vem no django).
 # Por enquando fica porque facilita o desenvolvimento do projeto, não mostra todos os 1000 contatos sempre de uma vez
+    paginator = Paginator(contacts, 10)  # Vamos já fazer a paginação de forma definitiva (substituí algumas coisas no código)
+# Tudo isso está pronto no link que o prof passou nessa aula
+    page_number = request.GET.get("page") # Vamos pegar o 'page' de dentro do 'get' (isso então estará na 'url')
+    page_obj = paginator.get_page(page_number)
 
-    print(contacts.query) # Isso a gnt pega da 'querysets'
+    #print(contacts.query) # Isso a gnt pega da 'querysets'
 # Não é necessário mas da pra ver exatamente qual é a consulta que está sendo realizada na base de dados
 
 # Posso criar uma variável externa pro nosso contexto:
     context = {
-        'contacts': contacts,
+        'page_obj': page_obj, # Esses nomes tbm foram substituídos
         'site_title': 'Contatos - '
     }
     return render(
@@ -25,6 +31,52 @@ def index(request):
         context
     )
 
+
+# Vou criar uma nova 'view':
+# O que mais vai mudar nessa nova 'view' será a consulta 
+def search(request):
+    #search_value = request.GET['q'] # Essa chave é o 'name' do 'form'
+# Vamos fazer de outra forma caso não venha nada não vai gerar erro mas sim uma 'str' vazia.
+    search_value = request.GET.get('q', '').strip() # Esse segundo 'get' é do próprio dicionário do python
+# Esse '.strip()' vai remover espaços que algum usuário pode digitar do começo e do fim
+    #print('search_value', search_value) # Só mesmo pra mostrar que ele é um 'query dict'. Um dicionário do python
+# Agora vamos fazer um filtro ao mesmo tempo vamos impedir que a pessoa envie valores vazios
+# Se a pessoa não digitar nada, não completar o valor do 'q=' a página será redirecionada para o 'index'
+# Assim eu tiro a pessoa da 'url' do 'search' já que ela não digitou nada
+# Para isso vamos usar o 'redirect' que foi importado
+    if search_value == '': # Se a pessoa não digitar nada volta pra 'home' do site
+        return redirect('contact:index') # Da pra notar pela 'url'
+    print(search_value) # Pra mostrar qual valor está vindo no 'search_value'
+
+# Vamos manter o filtro que estava acrescentando outros filtros (coloquei '\' para separar por linhas)
+# '__icontains' é um 'field lookups' que são mais comandos django que o prof deixou como documentação nessa aula
+# Permite que eu comece digitando a busca e já apareça os nomes que tem aquelas letras que comecei a digitar
+# Toda consulta que eu faço somente usando a ',' o sistema faz como se fosse 'and' e há consultas que só dão certo se for 'or'
+# A não ser que AS 2 consultas tivessem o mesmo valor que eu estou buscando 
+    contacts = Contact.objects\
+        .filter(show=True)\
+        .filter(
+            Q(first_name__icontains= search_value) |
+            Q(last_name__icontains= search_value) |
+            Q(phone__icontains= search_value) |
+            Q(email__icontains= search_value) 
+        )\
+        .order_by('-id')#[10:20] # Esse 'offset' pode fazer com que o valor que eu esteja buscando esteja fora (por isso vou comentá-lo)
+    paginator = Paginator(contacts, 10)
+    page_number = request.GET.get("page") # Vamos pegar o 'page' de dentro do 'get' (isso então estará na 'url')
+    page_obj = paginator.get_page(page_number)
+    #print(contacts.query) # Para ver o que realmente está buscando na consulta (mais para conferir se está correto)
+    context = {
+            'page_obj': page_obj,
+            'site_title': 'Search - ',
+            'search_value': search_value,
+    }
+# Vamos mantê-la carregando o mesmo arquivo do 'index.html' propositalmente
+    return render(
+            request,
+            'contact/index.html',
+            context
+    )
 
 # Vamos criar uma nova 'view' para o novo template que vai renderizar somente 1 contato 
 # Por 'url'. Eu clico no 'id' e só vai mostrar esse contato que eu cliquei em uma outra url
