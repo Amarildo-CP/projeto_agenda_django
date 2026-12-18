@@ -1,0 +1,57 @@
+from django.shortcuts import render #, get_object_or_404, redirect
+#from contact.models import Contact
+#from django.db.models import Q
+#from django.core.paginator import Paginator
+from contact.forms import ContactForm
+
+# Aqui por enquanto só precisamos copiar uma 'view' qualquer que esteja no 'contact_views.py'
+# E tirar o que não será preciso
+def create(request):
+# Tbm é possível saber qual foi o método utilizado:
+# Lembrando que no 'html' vamos ter somente 2: 'GET' e 'POST'
+# Quando eu acesso a 'url' o método é GET porque eu realmente estarei somente lendo um formulário
+# Se eu digitar alguma coisa no formulário e enviar o método passa a ser POST
+# Normalmente aqui trabalhamos com 'if':
+    #if request.method == 'POST': # Quando o método for 'POST' eu faço tudo o que está aqui abaixo
+# Normalmente é salvar o formulário. Quando isso acontecer lá embaixo eu vou retornar alguma coisa
+# Lembrando que ainda não estudamos o que fazer quando o método for 'POST'
+# Isso só temos que fazer quando estamos trabalhando com views sendo funções
+# Se as views forem classes a maioria delas tem um método específico pra isso
+# Sendo assim eu vou chamar o método 'POST' ou o 'GET' na classe e não preciso fazer esse 'if'
+        #print()
+        #print(request.method)
+        #print(request.POST.get('first_name'))
+        #print()
+    
+    #print(request.method)
+    #print(request.POST.get('first_name')) # Aqui eu coloco o 'name' que está no meu 'input'
+# Isso será visível quando eu postar o formulário (vai aparecer no meu terminal)
+# Se eu quiser ter outros input seria possível desde que o 'name' e o 'id' fossem outros (não podem ser os mesmos em uma mesma página)
+
+# Colocar o formulário dentro do 'context'
+# Se eu ainda não tenho nenhuma instância dessa classe do formulário eu passo a própria classe
+    if request.method == 'POST':
+        context = {
+            'form': ContactForm(data= request.POST) # É já o primeiro parâmetro (nem precisava colocar o 'data')
+        }
+
+    #print()
+    #print(request.method)
+    #print()
+
+        return render(
+            request,
+            'contact/create.html', # O novo arquivo que será 'renderizado'
+            context
+        )
+# Se não for o método 'POST' eu passo aqui pra baixo e já renderizo a página
+# Estamos renderizando os mesmos formulários. A diferença é que o de cima já foi postado e o debaixo não
+# O debaixo foi criado vazio, não preenche nada no formulário (fica tudo em branco quando carrego a página)
+# O método dele é 'GET' e não 'POST'
+    context = {
+                'form': ContactForm()
+    }
+    return render(
+                request,
+                'contact/create.html', 
+                context)

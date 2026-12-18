@@ -29,6 +29,7 @@ urlpatterns = [
     #path('user/<int:contact_id>/update/', views.contact, name='contact'),
     #path('user/<int:contact_id>/delete/', views.contact, name='contact'),
 # Comentei tudo porque só foi usado como exemplo de como deve ser
+    path('contact/create/', views.create, name='create'), # Adicionar a nova 'view' que criamos
 ]
 # Lembrar sempre de escolher um nome pra minha url
 # Agora temos que referenciar esse 'urls' nos lugares necessários
