@@ -1,12 +1,15 @@
-from django.shortcuts import render #, get_object_or_404, redirect
-#from contact.models import Contact
+from django.shortcuts import render, redirect, get_object_or_404
+from contact.models import Contact
 #from django.db.models import Q
 #from django.core.paginator import Paginator
 from contact.forms import ContactForm
+from django.urls import reverse
 
 # Aqui por enquanto só precisamos copiar uma 'view' qualquer que esteja no 'contact_views.py'
 # E tirar o que não será preciso
 def create(request):
+# Criar a variável que vai lá pro 'action' do 'create.html':
+    form_action = reverse('contact:create') # Aqui pra dentro eu passo a 'url' que eu quero
 # Tbm é possível saber qual foi o método utilizado:
 # Lembrando que no 'html' vamos ter somente 2: 'GET' e 'POST'
 # Quando eu acesso a 'url' o método é GET porque eu realmente estarei somente lendo um formulário
@@ -31,14 +34,35 @@ def create(request):
 # Colocar o formulário dentro do 'context'
 # Se eu ainda não tenho nenhuma instância dessa classe do formulário eu passo a própria classe
     if request.method == 'POST':
+        form = ContactForm(request.POST)
         context = {
-            'form': ContactForm(data= request.POST) # É já o primeiro parâmetro (nem precisava colocar o 'data')
+            #'form': ContactForm(data= request.POST) # É já o primeiro parâmetro (nem precisava colocar o 'data')
+            'form': form,
+            'form_action': form_action,
         }
+# Preciso tirar esse 'form' daqui porque eu preciso dele em uma variável
+# Sempre que eu for utilizar um 'form' do django tem que ser dessa forma:
+        if form.is_valid():
+            #print('Formulário é válido!') # Isso vai aparecer no meu terminal
+# Quer dizer que não tem nenhum erro no meu formulário e eu posso salvá-lo na minha base de dados
+            contact = form.save() # Para salvar o formulário (depois de ter passado pela validação)
+# Posso salvar isso em uma variável pra usar depois se for preciso
+            #contact = form.save(commit=False) # Não salva na base de dados mas essa variável 'contact' ficará na memória
+            #contact = form.save()
+# O 'commit' é usado para que eu use os dados para colocar mais alguma coisa
+# Como nesse caso foi usado para não 'comitar' as alterações eu posso adicionar mais coisas
+            #contact.show = False # Faço essa alteração
+# Aqui não faz mto sentido usar esse 'commit=False', foi usado somente como exemplo do que pode ser feito
+            #contact.save() # E depois salvo. Sendo que o 'show' desse contato vem como 'false'
+# Depois de salvar preciso travar aqui no 'return' pra exibir outra coisa 
+            #return redirect('contact:create') # Vai ficar na mesma página só que atualizada (por enquanto fica assim)
+# Volta pra dentro do 'create' de novo. Por isso agora vamos redirecionar a página pra outro local
+            return redirect('contact:update', contact_id= contact.pk)
 
     #print()
     #print(request.method)
     #print()
-
+# Se eu passar pra esse segundo 'return' quer dizer que eu estou com algum erro no meu formulário
         return render(
             request,
             'contact/create.html', # O novo arquivo que será 'renderizado'
@@ -49,9 +73,51 @@ def create(request):
 # O debaixo foi criado vazio, não preenche nada no formulário (fica tudo em branco quando carrego a página)
 # O método dele é 'GET' e não 'POST'
     context = {
-                'form': ContactForm()
-    }
+                #'form': ContactForm(data= request.POST) # É já o primeiro parâmetro (nem precisava colocar o 'data')
+                'form': ContactForm(),
+                'form_action': form_action,
+            }
+    
     return render(
                 request,
                 'contact/create.html', 
                 context)
+
+# CRIAÇÃO DE UMA OUTRA VIEW: 'UPDATE':
+# Essa view será pra onde a página será redirecionada depois de salvar um novo contato
+def update(request, contact_id): # Vou ter que receber dinâmicamente o 'contact_id'
+    contact = get_object_or_404(Contact, pk=contact_id, show= True) # Passo o model pra dentro dessa função
+# Lembrar que se eu estou buscando um contato esse contato tem que ter o 'show=True'.
+# Se não passar daqui é porque teve um erro '404'. Se passar daqui vamos ter 1 contato pra trabalhar
+    form_action = reverse('contact:update', args=(contact_id,))
+# Para o 'args' eu to passando o parâmetro dinâmico da 'url' que criamos (pode ser 'args' ou 'kwargs')
+
+    if request.method == 'POST':
+        form = ContactForm(request.POST, instance=contact)
+# Quando eu passo uma 'instance' para o formulário do django eu informo pra ele criar o mesmo formulário de antes
+# Só que já atrelado aos dados de uma instância que já existe
+# A partir do momento em que eu salvo esse formulário eu estou atualizando aquela instância que já existe
+
+        context = {'form': form,
+                    'form_action': form_action,
+                    }
+
+        if form.is_valid():
+            contact = form.save()
+            return redirect('contact:update', contact_id= contact.pk)
+
+        return render(
+            request,
+            'contact/create.html', 
+            context
+                )
+
+    context = {
+        'form': ContactForm(instance=contact),
+        'form_action': form_action,
+                }
+        
+    return render(
+        request,
+        'contact/create.html', 
+        context)

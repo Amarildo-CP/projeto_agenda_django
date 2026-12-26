@@ -1,39 +1,144 @@
 from django.core.exceptions import ValidationError
 from django import forms
 from . import models
-# VAMOS CRIAR UM FORMULÁRIO AQUI E DEPOIS MOVÊ-LO PARA OUTRO ARQUIVO:
+# VAMOS CRIAR UM FORMULÁRIO AQUI E DEPOIS MOVÊ-LO PARA OUTRO ARQUIVO: ESSE JÁ É O ARQUIVO DEFINITIVO 
 # Para criar um formulário eu crio a minha própria classe:
-# Não precisamos criar um form dozero aqui pq já temos os campos lá do model
+# Não precisamos criar um form do zero aqui pq já temos os campos lá do model
 # Então vamos criar um form baseado no model
 class ContactForm(forms.ModelForm):
+# Existe tbm outra forma de mexer com 'widgets'
+# Eu posso criar campos no meu 'form' como tbm pegar campos que já existem   
+# Exatamente como fazemos no 'models.py'
+# Dessa forma eu já estou mexendo no campo inteiro, eu poderia usar outras coisas 
+# Posso passar várias outras coisas quando eu estiver recriando o campo
+# Eu coloco coisas diferentes das que estão no meu model
+        first_name = forms.CharField(
+                widget = forms.TextInput(
+                        attrs = {
+                        'class': 'classe-a classe-b',
+                        'placeholder': 'Escreva aqui (veio do init)',
+                        }
+        ),
+                label = 'Primeiro nome',
+                help_text= 'Texto de ajuda para seu usuário.',
+        )
+# Quando eu passo um texto para o 'help_text' eu tenho que renderizar esse texto no 'create.html'
+# Usando as classes de 'help_text' que já estão prontas no arquivo de css.
+# Somente depois de renderizar é que o texto que está no 'help_text' vai aparecer
+# Eu posso colocar 'help_text' em qualquer campo que eu quiser do meu input. Ele é mto utilizado
+        #qualquer = forms.CharField(
+        #        widget = forms.TextInput(
+        #            attrs = {
+        #                'class': 'classe-a classe-b',
+        #                'placeholder': 'Escreva aqui (veio do init)',
+        #            }
+        #        ),
+                #label = 'Primeiro nome', 
+                # Se eu tirar o 'label' ele vai usar como 'rótulo' o próprio nome do campo
+        #        help_text= 'Texto de ajuda para seu usuário.',
+    #)
+# Eu posso tbm criar um novo campo a partir daqui (um campo que não esteja no 'model')
+# Apesar de isso não ser mto utilizado
+# O campo 'qualquer' não está no 'model', ele é somente do 'forms'. Foi feito somente como exemplo.
+        def __init__(self, *args, **kwargs):
+# Agora jogo tudo pra dentro do 'init' da super classe
+                super().__init__(*args, **kwargs)
+# Vou pegar os campos que eu tenho aqui dentro
+# Vem um dicionário em que a chave desse dicionário será o campo
+# Dessa forma eu faço a mesma coisa sem precisar criar um novo 'widget'
+# 'attrs' será um dicionário, posso chamar um método do dicionário '.update()'
+# Dessa forma eu vou ter exatamente a mesma coisa 
+# Dessa forma eu estou atualizando o 'widget' que já estava no campo
+# Não precisei criar um novo 'widget' pro campo
+        #self.fields['first_name'].widget.attrs.update({
+        #        'class': 'classe-a classe-b',
+        #        'placeholder': 'Escreva aqui (veio do init)',
+        #})
+    
 # Aqui dentro temos que indicar qual o meu model e depois tbm temos que indicar quais campos
 # Desse model eu quero no meu formulário
-    class Meta: # Vamos criar aqui uma 'MetaClass' que vai receber configurações relacionadas com o meu form
-        model = models.Contact # Informo qual o model que vai servir de base (lembrando que o model é a base de dados)
+        class Meta: # Vamos criar aqui uma 'MetaClass' que vai receber configurações relacionadas com o meu form
+                model = models.Contact # Informo qual o model que vai servir de base (lembrando que o model é a base de dados)
 # Agora vamos colocar uma tupla com os campos desse model que eu quero no meu form
 # Não esquecer de deixar uma ',' no final mesmo que eu passe somente 1 campo
 # Os campos vem como str
-        fields = ('first_name', 'last_name', 'phone',)
+                fields = ('first_name', 'last_name', 'phone',
+                          'email', 'description', 'category',)
 # Agora preciso passar esse formulário pro 'context' pra ele ir pra dentro do 'template'
 
+# Podemos mudar o 'widget' de um campo específico do meu formulário:
+# É usado quando eu quero mudar algo que está configurado como padrão
+# É o que está DENTRO do campo que será 'renderizado' no html
+        #widgets = {
+            # Dessa forma quando eu digito o 'first_name' fica aparecendo aquelas bolinhas como se fosse password
+            #'first_name': forms.PasswordInput()
+        #    'first_name': forms.TextInput(attrs = {'class': 'classe-a classe-b',
+        #                                           'placeholder': 'Escreva aqui',})
+# Esse 'attrs' é relacionado aos ATRIBUTOS do 'widget' (alguns podem ser configurados conforme eu quero)
+# São atributos html dentro do meu 'input' desse campo específico 'first_name'
+# Dessa forma que foi feita acima estou criando um novo 'widget' pra esse input específico
+# Mas existem outras formas de mexer com widgets
+# Seria eu acessar o 'init' dessa classe acima
+        #}
+
 # Vou sobrescrever um método chamado '.clean' que vai tratar dos erros no formulário:
-# Esse método será chamado antes de salvar os dados na base de dados
-    def clean(self):
-        #cleaned_data = self.cleaned_data # Tenho acesso aos dados limpos do meu formulário salvos em um dicionário
+# Esse método será chamado antes de salvar os dados na base de dados. Se aparecer algum erro não irá para a base de dados
+# Esse método tem acesso a todos os campos do meu formulário
+# Mto utilizado quando eu estiver validando um campo que dependa de outro campo
+# Ou quando estiver validando algo que não esteja relacionado com o campo em si mas com o formulário inteiro
+        def clean(self):
+                cleaned_data = self.cleaned_data # Tenho acesso aos dados limpos do meu formulário salvos em um dicionário
+                first_name = cleaned_data.get('first_name')
+                last_name = cleaned_data.get('last_name')
+
+                if first_name == last_name:
+                        msg = ValidationError(
+                                        ' O primeiro nome não pode ser igual ao segundo nome.',
+                                        code = 'invalid'
+                                        )
+                        self.add_error('first_name', msg)
+                        self.add_error('last_name', msg)
+# Dessa forma acima se o usuário deigitar alguma coisa igual nos 2 valores vai gerar erro
+# É quase como se fosse 'password' e 'confirmação de password'
+
         #print(cleaned_data)
 # É tbm do '.ModelForm' o '.add_error' e serve pra eu adicionar/simular um erro no campo que eu quero
 # Sem nenhum 'if' pra validar nada
 # Eu posso ter mais de um erro 'errorlist'
-        self.add_error(
-            'first_name',
+                #self.add_error(
+                #'first_name',
             #None, (só se for trabalhar com '.non_field_errors')
-            ValidationError('Mensagem de erro', code= 'invalid')
-        )
+                #ValidationError('Mensagem de erro', code= 'invalid'))
 # Criação de mais um erro: 
 # Se eu colocar 'None' nesse primeiro parâmetro fica como '.non_field_errors'
-        self.add_error(
-            'first_name',
+                #self.add_error(
+                #'first_name',
             #None, (só se for trabalhar com '.non_field_errors')
-            ValidationError('Mensagem de erro 2', code= 'invalid')
-        ) 
-        return super().clean()
+                #ValidationError('Mensagem de erro 2', code= 'invalid')
+        #)
+# Existe uma outra forma de fazer isso, por isso comentei as anteriores: 
+                return super().clean()
+# Por exemplo, para validar o campo 'first_name':
+# É um outro método
+# Lembrando que auqi eu já estou trabalhando no campo em si
+        def clean_first_name(self):
+                first_name = self.cleaned_data.get('first_name')
+                #print('Passei no clean do first_name.') # Isso vai aparecer no meu terminal
+# Agora vamos fazer aqui um exemplo de validação: Não salva na base de dados
+                if first_name == 'ABC':
+                        self.add_error(
+                                'first_name',
+                                ValidationError('Veio do add_error', code= 'invalid')
+                        )
+                        #raise ValidationError(
+                        #        'Não digite ABC neste campo.',
+                        #        code= 'invalid'
+                        #        )
+# Essa forma valida 1 campo específico
+# A diferença entre 'raise' e 'add_error' é que 'rase' para a execução do código
+# Se eu tivesse mais erros pra baixo o codigo estaria parado alí no erro de cima
+# Nada que vem depois do 'raise' é executado
+# Às vezes é melhor usar o 'add_error'
+# Se eu quiser eu posso mudar o valor que eu retorno aqui embaixo
+# Aqui embaixo eu retorno o valor que passou (se passou o valor quer dizer que está correto)
+                return first_name

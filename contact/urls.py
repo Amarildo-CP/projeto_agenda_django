@@ -20,6 +20,8 @@ urlpatterns = [
     #path('contact/<int:contact_id>/update/', views.contact, name='contact'), # Para atualizar um contato
     #path('contact/<int:contact_id>/delete/', views.contact, name='contact'), # Para apagar um contato
 # Lembrando que o 'delete' tem sempre que ser feito com mais cuidado (pode ser que essa url tbm fique de outra maneira)
+    path('contact/<int:contact_id>/update/', views.update, name='update'), # Criação de uma outra 'url' para onde será
+# Redirecionada a página depois de salvar um novo contato no formulário (com o parâmetro dinâmico)
 
 # Se eu tiver USERS (CRUD):
 # Só uma ideia, por exemplo não seria 'contact_id' mas sim 'user_id'. Mas o padrão seria o mesmo

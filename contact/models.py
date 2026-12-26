@@ -44,9 +44,9 @@ class Contact(models.Model): # Criação da tabela
 # Agora preciso criar um campo pra essa tabela. Utilizo 'model.field alguma coisa'
 # 'first_name' será o nome do campo
 # No campo do django 'string = CharField'. Tudo o que for string pode ser configurado dessa mesma forma com o mesmo tamanho
-    first_name = models.CharField(max_length= 50)
+    first_name = models.CharField(max_length= 50,) #verbose_name= 'Primeiro')
     last_name = models.CharField(max_length= 50, blank= True)
-    phone = models.CharField(max_length= 50)
+    phone = models.CharField(max_length= 50) #, verbose_name= 'Telefone')
     email = models.EmailField(max_length= 254, blank= True) # 'blank= True' se eu quiser colocar o campo como opcional
 # Todos esses campos (de texto) que estão sendo criados dessa maneira são por padrão obrigatórios 
 # Eu não conseguiria registrar uma pessoa sem algum desses campos
