@@ -6,22 +6,32 @@ from . import models
 # Não precisamos criar um form do zero aqui pq já temos os campos lá do model
 # Então vamos criar um form baseado no model
 class ContactForm(forms.ModelForm):
+# Vamos mudar o 'widget' do campo 'picture':
+# Vou aceitar qualquer imagem que eu receber aqui no 'accept'
+        picture = forms.ImageField(
+                widget=forms.FileInput(
+                        attrs={
+                                'accept': 'image/*',
+                        }
+                )
+        )
 # Existe tbm outra forma de mexer com 'widgets'
 # Eu posso criar campos no meu 'form' como tbm pegar campos que já existem   
 # Exatamente como fazemos no 'models.py'
 # Dessa forma eu já estou mexendo no campo inteiro, eu poderia usar outras coisas 
 # Posso passar várias outras coisas quando eu estiver recriando o campo
 # Eu coloco coisas diferentes das que estão no meu model
-        first_name = forms.CharField(
-                widget = forms.TextInput(
-                        attrs = {
-                        'class': 'classe-a classe-b',
-                        'placeholder': 'Escreva aqui (veio do init)',
-                        }
-        ),
-                label = 'Primeiro nome',
-                help_text= 'Texto de ajuda para seu usuário.',
-        )
+# ABAIXO ERA SÓ UM EXEMPLO, POR ISSO COMENTEI
+        #first_name = forms.CharField(
+        #        widget = forms.TextInput(
+        #                attrs = {
+        #                'class': 'classe-a classe-b',
+        #                'placeholder': 'Escreva aqui (veio do init)',
+        #                }
+        #),
+        #        label = 'Primeiro nome',
+        #        help_text= 'Texto de ajuda para seu usuário.',
+        #)
 # Quando eu passo um texto para o 'help_text' eu tenho que renderizar esse texto no 'create.html'
 # Usando as classes de 'help_text' que já estão prontas no arquivo de css.
 # Somente depois de renderizar é que o texto que está no 'help_text' vai aparecer
@@ -40,9 +50,9 @@ class ContactForm(forms.ModelForm):
 # Eu posso tbm criar um novo campo a partir daqui (um campo que não esteja no 'model')
 # Apesar de isso não ser mto utilizado
 # O campo 'qualquer' não está no 'model', ele é somente do 'forms'. Foi feito somente como exemplo.
-        def __init__(self, *args, **kwargs):
+        #def __init__(self, *args, **kwargs): NÃO ESTÁ SENDO USADO POR ISSO COMENTEI O 'INIT'
 # Agora jogo tudo pra dentro do 'init' da super classe
-                super().__init__(*args, **kwargs)
+        #        super().__init__(*args, **kwargs)
 # Vou pegar os campos que eu tenho aqui dentro
 # Vem um dicionário em que a chave desse dicionário será o campo
 # Dessa forma eu faço a mesma coisa sem precisar criar um novo 'widget'
@@ -63,7 +73,8 @@ class ContactForm(forms.ModelForm):
 # Não esquecer de deixar uma ',' no final mesmo que eu passe somente 1 campo
 # Os campos vem como str
                 fields = ('first_name', 'last_name', 'phone',
-                          'email', 'description', 'category',)
+                          'email', 'description', 'category',
+                          'picture',)
 # Agora preciso passar esse formulário pro 'context' pra ele ir pra dentro do 'template'
 
 # Podemos mudar o 'widget' de um campo específico do meu formulário:

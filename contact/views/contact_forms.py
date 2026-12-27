@@ -34,7 +34,7 @@ def create(request):
 # Colocar o formulário dentro do 'context'
 # Se eu ainda não tenho nenhuma instância dessa classe do formulário eu passo a própria classe
     if request.method == 'POST':
-        form = ContactForm(request.POST)
+        form = ContactForm(request.POST, request.FILES)
         context = {
             #'form': ContactForm(data= request.POST) # É já o primeiro parâmetro (nem precisava colocar o 'data')
             'form': form,
@@ -93,7 +93,7 @@ def update(request, contact_id): # Vou ter que receber dinâmicamente o 'contact
 # Para o 'args' eu to passando o parâmetro dinâmico da 'url' que criamos (pode ser 'args' ou 'kwargs')
 
     if request.method == 'POST':
-        form = ContactForm(request.POST, instance=contact)
+        form = ContactForm(request.POST, request.FILES, instance=contact)
 # Quando eu passo uma 'instance' para o formulário do django eu informo pra ele criar o mesmo formulário de antes
 # Só que já atrelado aos dados de uma instância que já existe
 # A partir do momento em que eu salvo esse formulário eu estou atualizando aquela instância que já existe
@@ -121,3 +121,28 @@ def update(request, contact_id): # Vou ter que receber dinâmicamente o 'contact
         request,
         'contact/create.html', 
         context)
+
+# Vamos criar a 'view' DELETE:
+# Lembrando que para eu apagar um contato ele precisa existir antes e 'aparecer' pra mim
+def delete(request, contact_id): 
+    contact = get_object_or_404(Contact, pk=contact_id, show= True) 
+# Se eu só fizer 'contact.delete()' eu consigo deletar o contato
+# Dessa forma é mais simples mas é ruim porque apaga um contato sem nenhuma confirmação antes
+# Vamos fazer outra lógica que pede pra confirmar antes de realmente deletar um contato
+    #contact.delete()
+    #return redirect('contact:index')
+# Vamos 'renderizar' a mesma página que o usuário está (mudando o botão para um de confirmar se quer mesmo deletar)
+# Preciso passar o contexto correto '{'contact': contact}'
+    confirmation = request.POST.get('confirmation', 'no') # Passa a existir um 'input' com o name 'confirmation'
+    print('confirmation', confirmation)
+# Se não vier nenhum valor esse 'confirmation' será 'no'
+# Se o 'confirmation' for 'no' eu mudo o texto do botão e crio um 'input' com confirmation YES.
+    if confirmation == 'yes': # Aí sim vou fazer a ação que tinha feito antes
+        contact.delete()
+        return redirect('contact:index')
+    return render(request, 'contact/contact.html', 
+                  {
+                      'contact': contact,
+                      'confirmation': confirmation
+                      }
+                      )

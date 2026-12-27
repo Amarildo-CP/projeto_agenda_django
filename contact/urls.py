@@ -13,6 +13,7 @@ urlpatterns = [
     path('', views.index, name='index'),
 # Lembrando que quanto mais específica a 'url' mais pra cima melhor ela ficar 
 # Pra evitar de dar 'match' com coisas inesperadas
+    path('contact/create/', views.create, name='create'), # Adicionar a nova 'view' que criamos
     path('contact/<int:contact_id>/detail/', views.contact, name='contact'), # Nova 'url' que vai mostrar somente o contato que eu selecionar (ler)
     #path('contact/create/', views.contact, name='contact'), # Essa será para criar um contato
 # Lembrando que eu não consigo pegar um 'id' de um contato que ainda não foi criado. É o caso especial quando eu for criar um contato
@@ -22,6 +23,7 @@ urlpatterns = [
 # Lembrando que o 'delete' tem sempre que ser feito com mais cuidado (pode ser que essa url tbm fique de outra maneira)
     path('contact/<int:contact_id>/update/', views.update, name='update'), # Criação de uma outra 'url' para onde será
 # Redirecionada a página depois de salvar um novo contato no formulário (com o parâmetro dinâmico)
+    path('contact/<int:contact_id>/delete/', views.delete, name='delete'),
 
 # Se eu tiver USERS (CRUD):
 # Só uma ideia, por exemplo não seria 'contact_id' mas sim 'user_id'. Mas o padrão seria o mesmo
@@ -31,7 +33,7 @@ urlpatterns = [
     #path('user/<int:contact_id>/update/', views.contact, name='contact'),
     #path('user/<int:contact_id>/delete/', views.contact, name='contact'),
 # Comentei tudo porque só foi usado como exemplo de como deve ser
-    path('contact/create/', views.create, name='create'), # Adicionar a nova 'view' que criamos
+    
 ]
 # Lembrar sempre de escolher um nome pra minha url
 # Agora temos que referenciar esse 'urls' nos lugares necessários
