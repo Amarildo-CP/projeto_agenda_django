@@ -37,6 +37,10 @@ urlpatterns = [
 # Vamos criar uma nova 'url' para criar o 'user: não vamos fazer CRUD
 # Vamos fazer somente um create e um update. (obviamente um read tbm)
     path('user/create/', views.register, name='register'),
+# Vamos criar uma nova 'url' para 'login':
+    path('user/login/', views.login_view, name='login'),
+# Vamos criar uma nova 'url' para 'logout':
+    path('user/logout/', views.logout_view, name='logout'),
     
 ]
 # Lembrar sempre de escolher um nome pra minha url
