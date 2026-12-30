@@ -3,6 +3,7 @@ from django import forms
 from . import models
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.contrib.auth import password_validation
 # VAMOS CRIAR UM FORMULÁRIO AQUI E DEPOIS MOVÊ-LO PARA OUTRO ARQUIVO: ESSE JÁ É O ARQUIVO DEFINITIVO 
 # Para criar um formulário eu crio a minha própria classe:
 # Não precisamos criar um form do zero aqui pq já temos os campos lá do model
@@ -193,3 +194,106 @@ class RegisterForm(UserCreationForm):
                                 ValidationError('Já existe este e-mail.', code='invalid')
                         )
                 return email
+
+# VAMOS CRIAR UM OUTRO FORMULÁRIO:
+class RegisterUpdateForm(forms.ModelForm): # Da mesma forma que fizemos lá no 'Contact'
+# Aqui vamos trabalhar em praticamente todos os campos: colocando alguns limites e algumas obrigações
+        first_name = forms.CharField(
+        min_length=2,
+        max_length=30,
+        required=True,
+        help_text='Required.',
+        error_messages={
+            'min_length': 'Please, add more than 2 letters.'
+        }
+    )
+        last_name = forms.CharField(
+        min_length=2,
+        max_length=30,
+        required=True,
+        help_text='Required.'
+    )
+# Para esse campo vamos precisar importar esse 'password_validation':
+# Vai aparecer todo aquele texto de validação de password que fica embaixo do campo de password
+        password1 = forms.CharField(
+        label="Password",
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        help_text=password_validation.password_validators_help_text_html(),
+        required=False,
+    )
+
+        password2 = forms.CharField(
+        label="Password 2",
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        help_text='Use the same password as before.',
+        required=False,
+    )
+        class Meta:
+                model = User
+                fields = (
+                        'first_name', 'last_name', 'email',
+                        'username',
+                )
+
+# Vamos definir um método para salvar as novas senhas:
+        def save(self, commit=True): # O commit por padrão é mesmo 'True'
+                cleaned_data = self.cleaned_data
+                user = super().save(commit=False) # Tenho os dados do usuario sem commitar essas alterações do meu formulário
+                password = cleaned_data.get('password1')
+
+                if password: # Se tem algum dado nessa variável 'password' acima
+                        user.set_password(password)
+
+                if commit:
+                        user.save()
+# Aqui eu tenho sempre que retornar o usuário de volta: importante pq pode ser preciso pegá-lo na view
+                return user
+
+
+# Vamos definir o método 'clean': para dizer se as duas senhas são as mesmas
+        def clean(self):
+                password1 = self.cleaned_data.get('password1')
+                password2 = self.cleaned_data.get('password2')
+
+                if password1 or password2: # Se qualquer um dos 2 campos forem enviados
+                        if password1 != password2: # Será checado se os 2 são diferentes
+# Se forem diferentes será enviado um erro
+                                self.add_error(
+                                        'password2',
+                                        ValidationError('As senhas não batem')
+                                )
+                return super().clean()
+# Lembrando que no 'user' não existe 'password1' nem 'password2'
+# Vamos precisar fazer uma checagem diferente para o 'email'
+# Dessa forma está dizendo que o email já existe, mas é o meu próprio email (que não será editado)
+        def clean_email(self):
+                email = self.cleaned_data.get('email')
+                current_email = self.instance.email # Esse é o meu email atual
+
+                if current_email != email: # Quer dizer que o usuário quer alterar o seu email
+# Porque o email que está na base de dados é diferente do email que ela está reenviando
+                        if User.objects.filter(email=email).exists(): # Esse 'exists()' retorna boolean
+                                self.add_error(
+                                'email',
+                                ValidationError('Já existe este e-mail.', code='invalid')
+                        )
+                return email
+
+        def clean_password1(self): # Vamos validar o password usando o 'password1'
+                password1 = self.cleaned_data.get('password1')
+# Se a pessoa não mandar nada nesse 'password1' quer dizer que ela não quer atualizar a senha
+# E não é pra fazer nada
+                if password1:
+                        try:
+                                password_validation.validate_password(password1)
+                        except ValidationError as errors: # Se tem algum erro aqui eu tenho que passar esse erro pra dentro da minha classe
+                                self.add_error(
+                                        'password1',
+                                        ValidationError(errors)
+                                        )
+
+                return password1
+
+                

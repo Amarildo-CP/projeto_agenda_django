@@ -41,6 +41,10 @@ urlpatterns = [
     path('user/login/', views.login_view, name='login'),
 # Vamos criar uma nova 'url' para 'logout':
     path('user/logout/', views.logout_view, name='logout'),
+# Criação de uma 'url' para que os usuários possam fazer 'update' dos seus dados:
+# Lembrando que tem que ter um usuário logado
+    path('user/update/', views.user_update, name='user_update'),
+
     
 ]
 # Lembrar sempre de escolher um nome pra minha url

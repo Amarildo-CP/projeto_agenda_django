@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from contact.forms import RegisterForm
+from contact.forms import RegisterForm, RegisterUpdateForm
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import auth
@@ -38,6 +38,38 @@ def register(request):
 # O parâmetro 'contact/register.html' é o meu template
 # Vamos ter que passar aqui o formulário pra dentro do contexto
 # Para pegar esse formulário temos que importá-lo. É o 'RegisterForm'
+
+# CRIAÇÃO DE UMA NOVA VIEW PARA QUE O USUÁRIO POSSA FAZER UM 'UPDATE' DOS SEUS DADOS:
+# Vou precisar aqui do meu formulário por isso tenho que importá-lo (RegisterUpdateForm)
+# Em algum momento eu vou ter que forçar o usuário a estar 'logado' para acessar essa view
+def user_update(request):
+    form = RegisterUpdateForm(instance=request.user)# Esse é o usuário que eu estou logado (esses são os dados que serão usados)
+# Precisamos antes saber se a requisição é 'POST': a checagem aqui vamos fazer invertida
+    if request.method != 'POST':
+        return render(
+            request, 'contact/user-update.html',
+            {
+                'form': form
+            }
+        )
+# Se pular esse 'render' quer dizer que o método é post:
+# Sendo assim vamos criar outro 'form' (passar o 'post' pra dentro de 'data')
+    form = RegisterUpdateForm(data=request.POST, instance=request.user)
+
+# Fazer a checagem: tbm será invertida
+    if not form.is_valid():
+        return render(
+            request, 'contact/user-update.html',
+                {
+                    'form': form
+                }
+        )
+# Se passar daqui quer dizer que o formulário é válido:
+    form.save()
+# Vamos retornar o 'render()' de novo só pra ter uma resposta no fim das contas
+    return redirect('contact:user_update') # Atualizar a página depois de tudo feito
+# A página fica livre pra ser 'f5' sem reenviar esse formulário
+    
 
 # VAMOS CRIAR UMA NOVA VIEW PARA LOGIN:
 # Essa nova view vai renderizar o novo template 'login.html'
