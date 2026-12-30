@@ -33,6 +33,10 @@ urlpatterns = [
     #path('user/<int:contact_id>/update/', views.contact, name='contact'),
     #path('user/<int:contact_id>/delete/', views.contact, name='contact'),
 # Comentei tudo porque só foi usado como exemplo de como deve ser
+
+# Vamos criar uma nova 'url' para criar o 'user: não vamos fazer CRUD
+# Vamos fazer somente um create e um update. (obviamente um read tbm)
+    path('user/create/', views.register, name='register'),
     
 ]
 # Lembrar sempre de escolher um nome pra minha url

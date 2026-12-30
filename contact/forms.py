@@ -1,6 +1,8 @@
 from django.core.exceptions import ValidationError
 from django import forms
 from . import models
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 # VAMOS CRIAR UM FORMULÁRIO AQUI E DEPOIS MOVÊ-LO PARA OUTRO ARQUIVO: ESSE JÁ É O ARQUIVO DEFINITIVO 
 # Para criar um formulário eu crio a minha própria classe:
 # Não precisamos criar um form do zero aqui pq já temos os campos lá do model
@@ -153,3 +155,41 @@ class ContactForm(forms.ModelForm):
 # Se eu quiser eu posso mudar o valor que eu retorno aqui embaixo
 # Aqui embaixo eu retorno o valor que passou (se passou o valor quer dizer que está correto)
                 return first_name
+
+# AGORA VAMOS CRIAR UM OWNER:
+# Para isso vamos usar o módulo 'UserCreationForm' que importamos
+class RegisterForm(UserCreationForm):
+# Uma forma de obrigar que alguns campos sejam preenchidos 'required=True':
+        first_name = forms.CharField(
+                required=True,
+                min_length=3, # Tamanho mínimo
+                #error_messages= {
+                #        'required': 'Erro bla bla' # Posso mudar as mensagens de erro se eu quiser
+                #}
+        )
+        last_name = forms.CharField(
+                required=True,
+                min_length=3, )
+        email = forms.EmailField()
+        
+# A partir do momento em que eu criar a classe Meta aqui dentro eu tenho que eu mesmo informar as coisas importantes
+# Uma das coisas que precisamos informar pra essa classe Meta é qual o 'Model' User
+# Para isso importamos o model User padrão do django
+# Depois disso precisamos informar os 'fields' (uma tupla onde eu passo quais campos eu quero)
+# Nos 'fields' temos 2 passwords, pq 1 é a senha e o outro é a confirmação de senha
+        class Meta:
+                model = User
+                fields = (
+                        'first_name', 'last_name', 'email',
+                        'username', 'password1', 'password2',
+                )
+# Vamos não permitir que existam 2 emails iguais para usuários diferentes:
+        def clean_email(self):
+                email = self.cleaned_data.get('email') # Para pegar o email
+# Aqui no meio disso eu posso fazer a validação de email. (User = model)
+                if User.objects.filter(email=email).exists(): # Esse 'exists()' retorna boolean
+                        self.add_error(
+                                'email',
+                                ValidationError('Já existe este e-mail.', code='invalid')
+                        )
+                return email

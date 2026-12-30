@@ -4,6 +4,8 @@
 
 from .contact_views import *
 from .contact_forms import *
+from .user_forms import *
+
 
 # Quando eu importo esse 'pachage' esse '__init__' será a primeira coisa a ser executada
 # Tudo o que eu fizer aqui será executado primeiro do que o que está nos outros arquivos
