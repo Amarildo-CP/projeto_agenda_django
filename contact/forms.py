@@ -16,7 +16,8 @@ class ContactForm(forms.ModelForm):
                         attrs={
                                 'accept': 'image/*',
                         }
-                )
+                ),
+                required=False
         )
 # Existe tbm outra forma de mexer com 'widgets'
 # Eu posso criar campos no meu 'form' como tbm pegar campos que já existem   

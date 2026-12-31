@@ -4,9 +4,12 @@ from contact.models import Contact
 #from django.core.paginator import Paginator
 from contact.forms import ContactForm
 from django.urls import reverse
+from django.contrib.auth.decorators import login_required
+
 
 # Aqui por enquanto só precisamos copiar uma 'view' qualquer que esteja no 'contact_views.py'
 # E tirar o que não será preciso
+@login_required(login_url='contact:login')
 def create(request):
 # Criar a variável que vai lá pro 'action' do 'create.html':
     form_action = reverse('contact:create') # Aqui pra dentro eu passo a 'url' que eu quero
@@ -45,7 +48,10 @@ def create(request):
         if form.is_valid():
             #print('Formulário é válido!') # Isso vai aparecer no meu terminal
 # Quer dizer que não tem nenhum erro no meu formulário e eu posso salvá-lo na minha base de dados
-            contact = form.save() # Para salvar o formulário (depois de ter passado pela validação)
+            contact = form.save(commit=False) # Para salvar o formulário (depois de ter passado pela validação)
+            contact.owner = request.user # 'request.user' é o usuário logado
+            contact.save()
+# Agora eu redireciono a página para atualização de contato tendo o usuário 'logado' como dono do contato
 # Posso salvar isso em uma variável pra usar depois se for preciso
             #contact = form.save(commit=False) # Não salva na base de dados mas essa variável 'contact' ficará na memória
             #contact = form.save()
@@ -85,8 +91,9 @@ def create(request):
 
 # CRIAÇÃO DE UMA OUTRA VIEW: 'UPDATE':
 # Essa view será pra onde a página será redirecionada depois de salvar um novo contato
+@login_required(login_url='contact:login')
 def update(request, contact_id): # Vou ter que receber dinâmicamente o 'contact_id'
-    contact = get_object_or_404(Contact, pk=contact_id, show= True) # Passo o model pra dentro dessa função
+    contact = get_object_or_404(Contact, pk=contact_id, show= True, owner=request.user) # Passo o model pra dentro dessa função
 # Lembrar que se eu estou buscando um contato esse contato tem que ter o 'show=True'.
 # Se não passar daqui é porque teve um erro '404'. Se passar daqui vamos ter 1 contato pra trabalhar
     form_action = reverse('contact:update', args=(contact_id,))
@@ -124,8 +131,9 @@ def update(request, contact_id): # Vou ter que receber dinâmicamente o 'contact
 
 # Vamos criar a 'view' DELETE:
 # Lembrando que para eu apagar um contato ele precisa existir antes e 'aparecer' pra mim
+@login_required(login_url='contact:login')
 def delete(request, contact_id): 
-    contact = get_object_or_404(Contact, pk=contact_id, show= True) 
+    contact = get_object_or_404(Contact, pk=contact_id, show= True, owner=request.user) 
 # Se eu só fizer 'contact.delete()' eu consigo deletar o contato
 # Dessa forma é mais simples mas é ruim porque apaga um contato sem nenhuma confirmação antes
 # Vamos fazer outra lógica que pede pra confirmar antes de realmente deletar um contato

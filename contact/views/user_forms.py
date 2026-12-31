@@ -3,6 +3,7 @@ from contact.forms import RegisterForm, RegisterUpdateForm
 from django.contrib import messages
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import auth
+from django.contrib.auth.decorators import login_required
 # Aqui vamos definir uma nova 'view' para renderizar o novo arquivo 'register.html':
 # Lembrando que da forma que estamos estruturando o nosso projeto
 # Não podemos ter 'views' de mesmo nome
@@ -42,6 +43,8 @@ def register(request):
 # CRIAÇÃO DE UMA NOVA VIEW PARA QUE O USUÁRIO POSSA FAZER UM 'UPDATE' DOS SEUS DADOS:
 # Vou precisar aqui do meu formulário por isso tenho que importá-lo (RegisterUpdateForm)
 # Em algum momento eu vou ter que forçar o usuário a estar 'logado' para acessar essa view
+@login_required(login_url='contact:login') # Para obrigar que o usuário esteja logado
+# Se o usuário não estiver logado ele será redirecionado para (login_url='contact:login')
 def user_update(request):
     form = RegisterUpdateForm(instance=request.user)# Esse é o usuário que eu estou logado (esses são os dados que serão usados)
 # Precisamos antes saber se a requisição é 'POST': a checagem aqui vamos fazer invertida
@@ -69,6 +72,7 @@ def user_update(request):
 # Vamos retornar o 'render()' de novo só pra ter uma resposta no fim das contas
     return redirect('contact:user_update') # Atualizar a página depois de tudo feito
 # A página fica livre pra ser 'f5' sem reenviar esse formulário
+# Aqui eu posso redirecionar pra página que eu quiser
     
 
 # VAMOS CRIAR UMA NOVA VIEW PARA LOGIN:
@@ -98,6 +102,7 @@ def login_view(request):
     )
 
 # CRIAÇÃO DE UMA NOVA VIEW PARA 'LOGOUT':
+@login_required(login_url='contact:login')
 def logout_view(request):
     auth.logout(request)
 # Agora preciso redirecionar para outra página:
